@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân biệt 3 thì · Tiểu học</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff8f4;color:#18342a;font:17px/1.5 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:24px 14px}header{background:#135c48;color:white;padding:22px;border-radius:22px}h1,h2,p{margin:0}h1{font-size:clamp(26px,6vw,40px)}header p{color:#e1fff1}section{background:white;border:1px solid #cfe4dc;border-radius:20px;padding:clamp(14px,4vw,26px);margin-top:16px}button,input,select{font:inherit;min-height:44px;border:1px solid #92baaa;border-radius:10px;padding:8px 12px}button{cursor:pointer;color:#18342a;background:#f4fbf8;font-weight:650}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a0621d;outline-offset:2px}.primary,[aria-pressed=true]{background:#17634e;color:white;border-color:#17634e}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}.question{font-size:clamp(22px,5vw,30px);margin:14px 0}.choices{display:grid;gap:8px}.choices button{text-align:left;padding:12px 15px}.correct{background:#d5f6df;border-color:#247951}.wrong{background:#ffe5df;border-color:#ad392e}#feedback p{margin:5px 0}#feedback{margin-top:14px;padding:12px;background:#f3f8ff;border-radius:12px}progress{width:100%;accent-color:#17634e}form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}input{width:min(100%,195px)}#error{color:#a12d25}#score{margin:8px 0;color:#36594d}small{font-size:14px}[hidden]{display:none!important}
+</style>
+<main>
+<header><p>Tiếng Anh tiểu học</p><h1>Phân biệt 3 thì</h1><p>Hiện tại đơn · Hiện tại tiếp diễn · Quá khứ đơn</p></header>
+<section id="gate"><h2>Nhập mật khẩu</h2><form id="login"><input id="password" type="password" inputmode="numeric" aria-label="Mật khẩu" required><button class="primary">Vào làm bài</button></form><p id="error" role="alert"></p></section>
+<div id="quiz" hidden>
+<details style="margin-top:16px"><summary>Ôn nhanh 3 thì</summary>
+<p><b>Hiện tại đơn</b> – Việc thường làm. <span lang="en">I play football every day.</span></p>
+<p><b>Hiện tại tiếp diễn</b> – Việc đang diễn ra. <span lang="en">I am playing football now.</span></p>
+<p><b>Quá khứ đơn</b> – Việc đã xảy ra. <span lang="en">I played football yesterday.</span></p>
+</details>
+<nav class="tabs" id="tabs" aria-label="Chọn phần"></nav>
+<section>
+<div class="row"><label>Câu <select id="jump" aria-label="Chọn số câu"></select></label><div class="row"><button id="previous" aria-label="Câu trước">← Trước</button><button id="next" class="primary">Tiếp →</button></div></div>
+<p id="score"></p><progress id="progress" max="10" aria-label="Tiến độ phần này"></progress>
+<h2 class="question" id="question" lang="en" tabindex="-1"></h2>
+<p>Chọn A, B hoặc C.</p>
+<div class="choices" id="choices"></div>
+<div id="feedback" aria-live="polite" hidden></div>
+</section>
+<div class="row"><small id="total"></small><button id="reset">Làm lại phần này</button></div>
+</div>
+</main>
+<script>
+const data = `I ___ to school **every day**.|went|go|am going|B|Em đi học mỗi ngày.|H
+Look! The dog ___ in the garden.|is running|ran|runs|A|Nhìn kìa! Chú chó đang chạy trong vườn.|T
+We ___ Grandma **last Sunday**.|visit|are visiting|visited|C|Chủ nhật tuần trước chúng em đến thăm bà.|Q
+Mai ___ milk **every morning**.|is drinking|drinks|drank|B|Mai uống sữa mỗi sáng.|H
+My brother ___ TV **right now**.|watches|watched|is watching|C|Anh em đang xem ti vi ngay lúc này.|T
+Dad ___ dinner **last night**.|cooked|cooks|is cooking|A|Tối qua bố nấu bữa tối.|Q
+They ___ football **every Saturday**.|play|played|are playing|A|Các bạn ấy chơi bóng đá mỗi thứ Bảy.|H
+Listen! Lan ___ a song.|sang|sings|is singing|C|Nghe kìa! Lan đang hát một bài.|T
+I ___ a new pencil **yesterday**.|buy|bought|am buying|B|Hôm qua em mua một cây bút chì mới.|Q
+We ___ our homework **after school every day**.|did|are doing|do|C|Chúng em làm bài tập về nhà sau giờ học mỗi ngày.|H
+Look! The children ___ in the pool.|swam|are swimming|swim|B|Nhìn kìa! Các bạn nhỏ đang bơi trong hồ.|T
+Tom ___ an apple **yesterday afternoon**.|ate|eats|is eating|A|Chiều hôm qua Tom ăn một quả táo.|Q
+My mum ___ to work by bus **every morning**.|went|is going|goes|C|Mẹ em đi làm bằng xe buýt mỗi sáng.|H
+I ___ a picture **right now**.|am drawing|drew|draw|A|Bây giờ em đang vẽ một bức tranh.|T
+We ___ a film **last night**.|watch|watched|are watching|B|Tối qua chúng em xem một bộ phim.|Q
+Nam ___ his teeth **every morning**.|is brushing|brushed|brushes|C|Nam đánh răng mỗi sáng.|H
+Look! The baby ___ on the sofa.|sleeps|is sleeping|slept|B|Nhìn kìa! Em bé đang ngủ trên ghế sofa.|T
+They ___ to the zoo **last weekend**.|went|are going|go|A|Cuối tuần trước các bạn ấy đi sở thú.|Q
+I ___ my room **every Saturday**.|am cleaning|cleaned|clean|C|Em dọn phòng của mình mỗi thứ Bảy.|H
+Listen! The birds ___ outside.|are singing|sing|sang|A|Nghe kìa! Chim đang hót ở bên ngoài.|T
+My sister ___ a cake **yesterday**.|is making|makes|made|C|Hôm qua chị em làm một cái bánh.|Q
+Ben ___ books **every evening**.|is reading|reads|read|B|Ben đọc sách mỗi tối.|H
+Mum and Dad ___ lunch **right now**.|are having|had|have|A|Bố mẹ đang ăn trưa ngay lúc này.|T
+We ___ a monkey at the zoo **last Sunday**.|see|are seeing|saw|C|Chủ nhật tuần trước chúng em nhìn thấy một con khỉ ở sở thú.|Q
+Hoa ___ her bike to school **every day**.|rode|rides|is riding|B|Hoa đi xe đạp đến trường mỗi ngày.|H
+Look! Tom ___ the flowers.|is watering|waters|watered|A|Nhìn kìa! Tom đang tưới hoa.|T
+I ___ a photo of my cat **yesterday**.|take|took|am taking|B|Hôm qua em chụp một bức ảnh con mèo của mình.|Q
+My friends ___ basketball **every Friday**.|played|are playing|play|C|Các bạn của em chơi bóng rổ mỗi thứ Sáu.|H
+Please be quiet. I ___ my homework **right now**.|am doing|do|did|A|Xin hãy giữ im lặng. Em đang làm bài tập về nhà.|T
+Dad ___ the car **last Saturday**.|washes|washed|is washing|B|Thứ Bảy tuần trước bố rửa xe.|Q
+___ you play football **yesterday**?|Do|Are|Did|C|Hôm qua bạn có chơi bóng đá không?|Q|Dùng Did + chủ ngữ + động từ nguyên mẫu để hỏi về quá khứ.
+Lan ___ to school on Sundays. Her school is closed on Sundays.|didn’t go|doesn’t go|isn’t going|B|Lan không đi học vào Chủ nhật. Trường của Lan đóng cửa vào Chủ nhật.|H|Đây là lịch hằng tuần. Chủ ngữ Lan đi với doesn’t + động từ nguyên mẫu.
+Look at Ben. ___ he wearing a blue hat **right now**?|Is|Does|Did|A|Nhìn Ben kìa. Bây giờ bạn ấy có đang đội mũ màu xanh dương không?|T|Dùng Is + he + động từ thêm -ing để hỏi về việc đang diễn ra.
+We ___ TV **last night**. We played a board game.|don’t watch|aren’t watching|didn’t watch|C|Tối qua chúng em không xem ti vi. Chúng em chơi trò chơi trên bàn.|Q|Dùng didn’t + động từ nguyên mẫu để phủ định trong quá khứ.
+___ your brother **usually** walk to school?|Did|Does|Is|B|Anh trai bạn có thường đi bộ đến trường không?|H|Usually nói về thói quen. Dùng Does + chủ ngữ số ít + động từ nguyên mẫu.
+I ___ my coat **right now**. It’s too hot.|am not wearing|don’t wear|didn’t wear|A|Bây giờ em không mặc áo khoác. Trời nóng quá.|T|Với I, dùng am not + động từ thêm -ing để phủ định việc đang diễn ra.
+___ they visit you **last weekend**?|Are|Do|Did|C|Cuối tuần trước các bạn ấy có đến thăm bạn không?|Q|Dùng Did + chủ ngữ + động từ nguyên mẫu để hỏi về quá khứ.
+My cat ___ fish. It **always** leaves fish in its bowl.|doesn’t eat|didn’t eat|isn’t eating|A|Con mèo của em không ăn cá. Nó luôn để lại cá trong bát.|H|Always nói về thói quen. Chủ ngữ my cat đi với doesn’t + động từ nguyên mẫu.
+It’s raining. The children ___ outside **right now**.|didn’t play|aren’t playing|don’t play|B|Trời đang mưa. Các bạn nhỏ hiện không chơi ở bên ngoài.|T|Chủ ngữ the children đi với aren’t + động từ thêm -ing để phủ định việc đang diễn ra.
+Did Mia ___ her grandma **last Sunday**?|visited|visits|visit|C|Chủ nhật tuần trước Mia có đến thăm bà không?|Q|Sau Did và chủ ngữ, dùng động từ nguyên mẫu visit.`;
+const letters = 'ABC';
+const questions = data.split('\n').map(line => {
+  const [sentence, a, b, c, key, translation, tense, rule] = line.split('|');
+  return { sentence, options: [a,b,c], answer: letters.indexOf(key), translation, tense, rule };
+});
+const sections = ['Câu 1–10', 'Câu 11–20', 'Câu 21–30', 'Câu 31–40'];
+const answers = Array(questions.length).fill(null);
+const lastViewed = [0,10,20,30];
+const byId = id => document.getElementById(id);
+let index = 0;
+const tenseNames = {H: 'Hiện tại đơn', T: 'Hiện tại tiếp diễn', Q: 'Quá khứ đơn'};
+function explanation(question, answer) {
+  const label = tenseNames[question.tense] + '. ';
+  if (question.rule) return label + question.rule;
+  const clue = question.sentence.split('**')[1] || question.sentence.split('!')[0] + '!';
+  const reason = {
+    H: ' cho biết việc lặp lại thường xuyên. Dạng động từ phù hợp với chủ ngữ là ',
+    T: ' cho biết việc đang diễn ra. Dùng am/is/are + động từ thêm -ing, ở đây là ',
+    Q: ' chỉ thời gian đã qua. Dạng quá khứ của động từ trong câu là '
+  };
+  return label + '“' + clue + '”' + reason[question.tense] + answer + '.';
+}
+function render(focusQuestion = false) {
+  const section = Math.floor(index / 10);
+  const start = section * 10;
+  lastViewed[section] = index;
+  const question = questions[index];
+  const chosen = answers[index];
+  const answer = question.options[question.answer];
+  document.querySelectorAll('#tabs button').forEach((button, part) => button.setAttribute('aria-pressed', part === section));
+  byId('jump').replaceChildren(...questions.slice(start,start+10).map((_, offset) => new Option((start+offset+1) + ' / 40', start+offset)));
+  byId('jump').value = index;
+  byId('previous').disabled = index === 0;
+  byId('next').disabled = index === questions.length - 1;
+  const prompt = byId('question');
+  prompt.replaceChildren();
+  question.sentence.split('**').forEach((part, position) => {
+    if (position % 2 === 0) {
+      prompt.append(part);
+    } else {
+      const strong = document.createElement('strong');
+      strong.textContent = part;
+      prompt.append(strong);
+    }
+  });
+  const choices = question.options.map((option, number) => {
+    const button = document.createElement('button');
+    button.lang = 'en';
+    button.textContent = letters[number] + '. ' + option;
+    button.disabled = chosen !== null;
+    if (chosen !== null && number === question.answer) button.classList.add('correct');
+    if (chosen === number && number !== question.answer) button.classList.add('wrong');
+    button.onclick = () => {
+      if (answers[index] !== null) return;
+      answers[index] = number;
+      render();
+    };
+    return button;
+  });
+  byId('choices').replaceChildren(...choices);
+  const feedback = byId('feedback');
+  feedback.hidden = chosen === null;
+  feedback.replaceChildren();
+  if (chosen !== null) {
+    const lines = [
+      (chosen === question.answer ? '✓ Đúng rồi! ' : '✗ Chưa đúng. ') + 'Đáp án ' + letters[question.answer] + '. ' + answer,
+      question.sentence.replaceAll('**', '').replace('___', answer),
+      'Dịch: ' + question.translation,
+      explanation(question, answer)
+    ];
+    lines.forEach((line, i) => {
+      const p = document.createElement('p');
+      if (i === 1) p.lang = 'en';
+      p.textContent = line;
+      feedback.append(p);
+    });
+  }
+  const done = answers.slice(start,start+10).filter(value => value !== null).length;
+  const partScore = questions.slice(start,start+10).filter((item, offset) => item.answer === answers[start+offset]).length;
+  const totalScore = questions.filter((item, number) => item.answer === answers[number]).length;
+  byId('progress').value = done;
+  byId('score').textContent = 'Phần ' + (section + 1) + ' · Đã làm ' + done + '/10 · Đúng ' + partScore + '/10';
+  byId('total').textContent = 'Tổng điểm ' + totalScore + '/40';
+  if (focusQuestion) byId('question').focus({preventScroll:true});
+}
+sections.forEach((label, part) => {
+  const button = document.createElement('button');
+  button.textContent = (part+1) + '. ' + label;
+  button.onclick = () => { index = lastViewed[part]; render(true); };
+  byId('tabs').append(button);
+});
+byId('login').onsubmit = event => {
+  event.preventDefault();
+  if (byId('password').value.trim() !== '367') {
+    byId('error').textContent = 'Mật khẩu chưa đúng. Em hãy thử lại.';
+    byId('password').focus();
+    return;
+  }
+  byId('gate').hidden = true;
+  byId('quiz').hidden = false;
+  render(true);
+};
+byId('jump').onchange = event => { index = Number(event.target.value); render(true); };
+byId('previous').onclick = () => { if (index > 0) { index--; render(true); } };
+byId('next').onclick = () => { if (index < questions.length - 1) { index++; render(true); } };
+byId('reset').onclick = () => {
+  const start = Math.floor(index / 10) * 10;
+  if (answers.slice(start,start+10).some(value => value !== null) && !confirm('Xóa các đáp án của phần này và làm lại?')) return;
+  answers.fill(null,start,start+10);
+  index = start;
+  render(true);
+};
+</script>
+</html>
